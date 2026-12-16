@@ -54,6 +54,9 @@ Crate colour → type (max per stack is only a sanity check):
 .
 ├── README.md
 ├── CLAUDE.md                     ← context + rules for AI/devs
+├── deploy/                       ← hand this to the hosting team
+│   ├── DEPLOY.md                 ← step-by-step: stand CVAT up on a server
+│   └── .env.example              ← host config template
 ├── docs/
 │   ├── hosting.md                ← how to HOST CVAT for a remote labeller
 │   ├── labelling-guide.md        ← how the labeller annotates crates
@@ -61,6 +64,7 @@ Crate colour → type (max per stack is only a sanity check):
 │   └── camera-dock-map.md        ← channel → dock map (sanitised)
 └── scripts/
     ├── extract_frames.py         ← 1. sample frames from recordings (ffmpeg)
+    ├── setup_cvat_project.py     ← auto-create CVAT project + labels
     ├── data.yaml                 ← dataset config (4 colour classes)
     ├── train.py                  ← 4. train YOLO detector
     ├── count.py                  ← 5. count crossings (detect+track+line+direction)

@@ -1,0 +1,19 @@
+# YOLO dataset config for crate detection.
+# Export from CVAT as "YOLO 1.1", then arrange files like this:
+#
+#   datasets/crates/
+#     images/train/*.jpg   images/val/*.jpg
+#     labels/train/*.txt   labels/val/*.txt
+#
+# (datasets/ is git-ignored — it holds confidential footage-derived images.)
+
+path: ../datasets/crates      # dataset root, relative to this file
+train: images/train
+val: images/val
+
+# 4 classes, by crate colour (= crate type)
+names:
+  0: crate_orange
+  1: crate_yellow
+  2: crate_green
+  3: crate_blue

@@ -15,7 +15,7 @@ At each loading dock, count every crate as it crosses a **count line** at the li
 - **Record direction** — toward truck = **loading (OUT)**, toward warehouse = **unloading (IN)**
 - Give reliable **per-dock counts**
 
-Crate colour → type (and max per stack, used only as a sanity check):
+Crate colour → type (max per stack is only a sanity check):
 
 | Colour | Type | Max/stack |
 |--------|------|-----------|
@@ -28,50 +28,70 @@ Crate colour → type (and max per stack, used only as a sanity check):
 
 ---
 
-## Pipeline
+## End-to-end pipeline
 
 ```
-CCTV recording (NVR export, .mp4)
-        │
-        ▼
- scripts/extract_frames.py   →  sampled frames (day / night / busy / empty)
-        │
-        ▼
- CVAT project                →  human labeller draws a box + colour on each crate
-        │
-        ▼
- export (YOLO format)        →  train YOLO crate detector
-        │
-        ▼
- detector + count-line + direction logic  →  per-dock crate counts
+ 1. CCTV recording (NVR export, .mp4)
+          │  scripts/extract_frames.py
+          ▼
+ 2. Sampled frames  (day / night / busy / empty)
+          │  upload to CVAT  (hosted — see docs/hosting.md)
+          ▼
+ 3. Labelling: human draws a box + colour on each crate   (docs/labelling-guide.md)
+          │  export YOLO 1.1
+          ▼
+ 4. Train YOLO crate detector   (scripts/train.py)
+          │
+          ▼
+ 5. Count on video: detector + tracker + count-line + direction   (scripts/count.py)
+          ▼
+ 6. Per-dock crate counts (IN / OUT, by colour)  →  accuracy test vs manual count
 ```
 
 ## Repo layout
 
 ```
 .
-├── README.md                 ← this file
-├── CLAUDE.md                 ← context for Claude Code working in this repo
+├── README.md
+├── CLAUDE.md                     ← context + rules for AI/devs
 ├── docs/
-│   ├── labelling-guide.md    ← how the labeller annotates crates (READ FIRST if labelling)
-│   ├── project-notes.md      ← decisions, specs, edge cases (sanitised)
-│   └── camera-dock-map.md    ← channel → dock map (sanitised)
+│   ├── hosting.md                ← how to HOST CVAT for a remote labeller
+│   ├── labelling-guide.md        ← how the labeller annotates crates
+│   ├── project-notes.md          ← decisions, specs, edge cases (sanitised)
+│   └── camera-dock-map.md        ← channel → dock map (sanitised)
 └── scripts/
-    ├── extract_frames.py     ← sample frames from recordings with ffmpeg
+    ├── extract_frames.py         ← 1. sample frames from recordings (ffmpeg)
+    ├── data.yaml                 ← dataset config (4 colour classes)
+    ├── train.py                  ← 4. train YOLO detector
+    ├── count.py                  ← 5. count crossings (detect+track+line+direction)
     └── requirements.txt
 ```
 
-## Quick start (frame extraction)
+---
+
+## How to run (each step)
 
 ```bash
-# one recording, 1 frame every 3 seconds
-python scripts/extract_frames.py --input "path/to/recording.mp4" --out frames/ --every 3
+pip install -r scripts/requirements.txt
 
-# a whole folder of recordings
-python scripts/extract_frames.py --input "path/to/downloads/" --out frames/ --every 3
+# 1. frames from recordings  (1 frame / 3s)
+python scripts/extract_frames.py --input "Footage/downloads/" --out frames/ --every 3
+
+# 2-3. host CVAT + label        → see docs/hosting.md and docs/labelling-guide.md
+#       export as "YOLO 1.1" into datasets/crates/ (see scripts/data.yaml)
+
+# 4. train the detector
+python scripts/train.py --model yolov8s.pt --epochs 100 --imgsz 960
+
+# 5. count crates on a clip (set --line to the dock mouth)
+python scripts/count.py --weights runs/detect/crate_detector/weights/best.pt \
+                        --video clip.mp4 --line 0.0,0.55,1.0,0.55 --save out.mp4
 ```
 
-Frames land in `frames/` (git-ignored). Upload them to CVAT for labelling.
+## Data needed (how much footage to request)
+
+- Training works on **diverse frames, not hours** — **48 h from one camera is plenty** for that camera.
+- For each **new dock camera**, request only a **short clip (~6–12 h, day+night)** — enough for ~300–500 frames — then fine-tune. Don't ask for 48 h per camera.
 
 ---
 
@@ -79,9 +99,4 @@ Frames land in `frames/` (git-ignored). Upload them to CVAT for labelling.
 
 This repo is **public** and contains **code + docs only**.
 
-**Never commit:**
-- Raw CCTV footage / frames (confidential client data)
-- Device serial numbers, camera IPs, NVR passwords, P2P keys
-- Any `*_ACCESS.txt` / credential files
-
-All of the above stay **local** and are covered by `.gitignore`.
+**Never commit:** raw CCTV footage / frames, datasets, model weights, device serial numbers, camera IPs, NVR passwords, P2P keys, or any `*_ACCESS.txt`. All of it stays **local** and is covered by `.gitignore`.

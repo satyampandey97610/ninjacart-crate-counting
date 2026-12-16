@@ -18,7 +18,11 @@ Per dock, count each crate as it **crosses a count line** at the lit dock mouth:
 
 ## Pipeline
 
-`recording.mp4` → `scripts/extract_frames.py` → frames → **CVAT** (human labels boxes+colour) → export **YOLO** → train **YOLOv8/YOLO11** → detector + count-line/direction logic.
+`recording.mp4` → `scripts/extract_frames.py` → frames → **CVAT** (human labels boxes+colour) → export **YOLO** → `scripts/train.py` (YOLOv8/YOLO11) → `scripts/count.py` (detect + ByteTrack + count-line + direction).
+
+CVAT must be **hosted** for the remote labeller (`docs/hosting.md`): CVAT Cloud (app.cvat.ai, recommended) or self-host on a VM. `localhost` does NOT work for a remote labeller.
+
+**Data sizing:** training needs diverse frames, not hours. ~1000–2000 labelled frames = strong first model. 48 h from one camera is plenty for that camera; each new dock camera needs only a short clip (~6–12 h) to fine-tune — not 48 h each.
 
 ## Hard rules for anyone (human or AI) working here
 

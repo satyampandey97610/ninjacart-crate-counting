@@ -1,0 +1,57 @@
+# ============================================================
+#  NEVER commit footage, frames, datasets, or secrets.
+#  This repo is PUBLIC. Keep all raw video + credentials LOCAL.
+# ============================================================
+
+# --- Raw footage / media (confidential CCTV) ---
+*.mp4
+*.cpv
+*.dav
+*.avi
+*.mov
+*.mkv
+data/
+datasets/
+footage/
+frames/
+raw/
+exports/
+
+# --- Images (training frames / screenshots) ---
+*.jpg
+*.jpeg
+*.png
+*.bmp
+# (allow docs images explicitly if ever needed: !docs/img/*.png)
+
+# --- Model weights / training output ---
+*.pt
+*.onnx
+*.engine
+runs/
+weights/
+
+# --- Secrets / credentials ---
+*.env
+.env*
+*secret*
+*password*
+*credentials*
+*_ACCESS.txt
+hosts*
+*.key
+*.pem
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+*.egg-info/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

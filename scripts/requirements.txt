@@ -1,0 +1,6 @@
+# Frame extraction
+imageio-ffmpeg>=0.4.9   # provides a bundled ffmpeg if the system has none
+
+# Later stages (training) — uncomment when needed:
+# ultralytics>=8.2.0    # YOLOv8 / YOLO11 training + inference
+# opencv-python>=4.9.0  # count-line / direction logic
